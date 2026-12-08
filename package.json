@@ -1,0 +1,27 @@
+{
+  "name": "pqc-passkeys",
+  "version": "0.1.0",
+  "description": "Reference WebAuthn relying party with post-quantum ML-DSA passkeys (RFC 9964) and ES256 fallback",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "author": "nrodriguez04",
+  "license": "MIT",
+  "dependencies": {
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@noble/post-quantum": "^0.8.0",
+    "cbor-x": "^1.6.9",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "type": "module"
+}

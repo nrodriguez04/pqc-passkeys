@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC Passkeys Demo</title>
+<style>
+  :root { color-scheme: light dark; --ok:#1a7f4b; --warn:#a15c00; --err:#b42318; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+  p.sub { margin-top: 0; opacity: .75; }
+  fieldset { border: 1px solid #8884; border-radius: 10px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+  input { font: inherit; padding: .5rem; width: 60%; }
+  button { font: inherit; padding: .5rem 1rem; cursor: pointer; }
+  pre { background: #8881; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  .badge { display:inline-block; padding:.15rem .55rem; border-radius:99px; font-size:.85rem; font-weight:600; color:#fff; }
+  .pq { background: var(--ok); } .classic { background: var(--warn); } .fail { background: var(--err); }
+</style>
+</head>
+<body>
+<h1>Post-quantum passkeys</h1>
+<p class="sub">Registers a passkey asking for ML-DSA first (RFC 9964), with ES256 as a fallback, and shows which one your authenticator actually created.</p>
+
+<fieldset>
+  <legend>1. Register</legend>
+  <input id="username" placeholder="username" autocomplete="username webauthn">
+  <button id="register">Create passkey</button>
+</fieldset>
+
+<fieldset>
+  <legend>2. Sign in</legend>
+  <button id="login">Sign in with passkey</button>
+</fieldset>
+
+<div id="status"></div>
+<pre id="out" hidden></pre>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
