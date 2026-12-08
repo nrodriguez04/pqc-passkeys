@@ -71,3 +71,10 @@ test("rejects a sign counter that goes backwards", () => {
   const c2 = newChallenge();
   assert.throws(() => verifyAuthentication(authr.get(c2), c2, updated, rp), /signCount/);
 });
+
+test("post-quantum-only registration rejects an ES256 credential", () => {
+  const authr = new SoftAuthenticator(COSE_ALG.ES256, rp.origin, rp.rpId);
+  const challenge = newChallenge();
+  const pqOnly = new Set<number>([COSE_ALG.ML_DSA_44, COSE_ALG.ML_DSA_65, COSE_ALG.ML_DSA_87]);
+  assert.throws(() => verifyRegistration(authr.create(challenge), challenge, rp, pqOnly), /did not allow/);
+});

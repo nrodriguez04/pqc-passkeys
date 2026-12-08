@@ -14,9 +14,9 @@ function show(result) {
   if (!result.ok) {
     status.innerHTML = `<span class="badge fail">Failed</span> ${result.error}`;
   } else if (result.postQuantum) {
-    status.innerHTML = `<span class="badge pq">Post-quantum</span> ${result.algName}`;
+    status.innerHTML = `<span class="badge pq">Post-quantum</span> ${result.algName}${result.authenticator ? ` via ${result.authenticator}` : ""}`;
   } else {
-    status.innerHTML = `<span class="badge classic">Classical fallback</span> ${result.algName}. Your authenticator doesn't create ML-DSA passkeys yet.`;
+    status.innerHTML = `<span class="badge classic">Classical fallback</span> ${result.algName}. ${result.authenticator ?? "Your authenticator"} didn't create an ML-DSA passkey.`;
   }
   $("out").hidden = false;
   $("out").textContent = JSON.stringify(result, null, 2);
@@ -33,8 +33,9 @@ function creationOptions(o) {
 
 $("register").onclick = async () => {
   try {
-    const { flowId, publicKey, error } = await post("/register/options", { username: $("username").value });
+    const { flowId, publicKey, error } = await post("/register/options", { username: $("username").value, pqOnly: $("pqOnly").checked });
     if (error) return show({ ok: false, error });
+    console.log("Requested algorithms:", publicKey.pubKeyCredParams.map((p) => p.alg));
     const cred = await navigator.credentials.create({ publicKey: creationOptions(publicKey) });
     const credential = {
       id: cred.id,
@@ -48,7 +49,8 @@ $("register").onclick = async () => {
     };
     show(await post("/register/verify", { flowId, credential }));
   } catch (e) {
-    show({ ok: false, error: e.message });
+    const hint = $("pqOnly").checked ? " The authenticator refused a post-quantum-only request, so it can't create ML-DSA passkeys in this browser." : "";
+    show({ ok: false, error: `${e.name}: ${e.message}${hint}` });
   }
 };
 

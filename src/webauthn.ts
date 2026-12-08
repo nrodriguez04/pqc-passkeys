@@ -107,7 +107,12 @@ export interface VerifiedRegistration {
   transports?: string[];
 }
 
-export function verifyRegistration(res: RegistrationResponse, expectedChallenge: string, rp: RpConfig): VerifiedRegistration {
+export function verifyRegistration(
+  res: RegistrationResponse,
+  expectedChallenge: string,
+  rp: RpConfig,
+  allowedAlgs: Set<number> = ALLOWED_ALGS,
+): VerifiedRegistration {
   const clientDataJSON = fromB64url(res.response.clientDataJSON);
   checkClientData(clientDataJSON, "webauthn.create", expectedChallenge, rp);
 
@@ -119,7 +124,9 @@ export function verifyRegistration(res: RegistrationResponse, expectedChallenge:
   if (!ad.credential) throw new Error("no attested credential data");
 
   const { key, credentialId, aaguid, coseKeyBytes } = ad.credential;
-  if (!ALLOWED_ALGS.has(key.alg)) throw new Error(`alg ${key.alg} was not requested`);
+  if (!allowedAlgs.has(key.alg)) {
+    throw new Error(`authenticator returned alg ${key.alg}, which this request did not allow (it ignored the post-quantum-only request)`);
+  }
   if (b64url(credentialId) !== res.rawId) throw new Error("credential id mismatch");
 
   // We request attestation "none". If an authenticator sends packed
